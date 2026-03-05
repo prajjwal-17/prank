@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import oont from "./oont.jpeg";
 
 const COLORS = {
   bg: "#0f1117",
@@ -151,7 +152,6 @@ function SystemChecks({ onComplete }) {
     setRunning(true); setDone(false); setErrors({});
     setChecks({ fullscreen: "idle", camera: "idle", mic: "idle", internet: "idle" });
 
-    // 1. Fullscreen
     setChecks(c => ({ ...c, fullscreen: "running" }));
     await delay(400);
     try {
@@ -163,7 +163,6 @@ function SystemChecks({ onComplete }) {
     }
     await delay(600);
 
-    // 2. Camera + Mic together
     setChecks(c => ({ ...c, camera: "running", mic: "running" }));
     await delay(400);
     try {
@@ -181,7 +180,6 @@ function SystemChecks({ onComplete }) {
     }
     await delay(600);
 
-    // 3. Internet
     setChecks(c => ({ ...c, internet: "running" }));
     await delay(500);
     try {
@@ -189,7 +187,6 @@ function SystemChecks({ onComplete }) {
       await fetch(`https://www.google.com/favicon.ico?_=${t}`, { mode: "no-cors", cache: "no-cache" });
       setChecks(c => ({ ...c, internet: "passed" }));
     } catch {
-      // If fetch fails due to CORS restriction but browser is online, still pass
       if (navigator.onLine) {
         setChecks(c => ({ ...c, internet: "passed" }));
       } else {
@@ -211,7 +208,6 @@ function SystemChecks({ onComplete }) {
         <p style={{ fontSize: 14, color: COLORS.muted, lineHeight: 1.6 }}>We need to verify your system before the assessment. Camera, microphone, and fullscreen are required.</p>
       </div>
 
-      {/* Live camera preview */}
       <div style={{
         marginBottom: 18, borderRadius: 12, overflow: "hidden",
         border: `1px solid ${checks.camera === "passed" ? "rgba(34,197,94,0.3)" : COLORS.border}`,
@@ -324,7 +320,6 @@ function WelcomeStart({ candidateName, onStart }) {
   const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(candidateName)}&background=4f8ef7&color=fff&size=200&bold=true&font-size=0.38&rounded=true`;
   return (
     <div style={{ maxWidth: 520, margin: "0 auto", textAlign: "center", animation: "fadeIn 0.5s ease" }}>
-      {/* Photo */}
       <div style={{ width: 110, height: 110, borderRadius: "50%", margin: "0 auto 20px", border: `3px solid ${COLORS.accent}`, overflow: "hidden", boxShadow: `0 0 0 6px rgba(79,142,247,0.1)` }}>
         <img src={avatarUrl} alt={candidateName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </div>
@@ -360,131 +355,77 @@ function WelcomeStart({ candidateName, onStart }) {
   );
 }
 
-// ─── Test Screen ──────────────────────────────────────────────────────────────
-const QUESTIONS = [
-  { section: "Algorithms", q: "What is the time complexity of binary search on a sorted array of n elements?", options: ["O(n)", "O(log n)", "O(n log n)", "O(1)"], correct: 1 },
-  { section: "Algorithms", q: "Which data structure uses LIFO (Last-In, First-Out) ordering?", options: ["Queue", "Heap", "Stack", "Linked List"], correct: 2 },
-  { section: "System Design", q: "In a REST API, which HTTP method is idempotent but NOT safe?", options: ["GET", "POST", "PUT", "DELETE"], correct: 2 },
-  { section: "System Design", q: "What does CAP theorem state about distributed systems?", options: ["You can achieve Consistency, Availability, and Partition tolerance simultaneously", "You can only guarantee 2 of 3: Consistency, Availability, Partition tolerance", "All distributed systems must sacrifice Availability", "Partition tolerance is optional in cloud systems"], correct: 1 },
-  { section: "Language Concepts", q: "In JavaScript, what does the `typeof null` expression return?", options: ['"null"', '"undefined"', '"object"', '"boolean"'], correct: 2 },
-];
-
+// ─── Test Screen (Placeholder) ────────────────────────────────────────────────
 function TestScreen({ onSubmit }) {
-  const [current, setCurrent] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [flagged, setFlagged] = useState({});
-  const [showConfirm, setShowConfirm] = useState(false);
-  const q = QUESTIONS[current];
-  const answered = Object.keys(answers).length;
-
   return (
-    <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
-      <div style={{ width: 220, flexShrink: 0, position: "sticky", top: 84, display: "flex", flexDirection: "column", gap: 16 }}>
-        <div style={{ padding: 16, borderRadius: 12, background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
-          <div style={{ fontSize: 11, color: COLORS.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>Progress</div>
-          <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 4 }}>{answered}<span style={{ fontSize: 16, color: COLORS.muted, fontWeight: 400 }}>/{QUESTIONS.length}</span></div>
-          <div style={{ fontSize: 12, color: COLORS.muted, marginBottom: 10 }}>Questions answered</div>
-          <div style={{ height: 4, borderRadius: 2, background: COLORS.border }}>
-            <div style={{ height: "100%", borderRadius: 2, transition: "width 0.4s ease", width: `${(answered / QUESTIONS.length) * 100}%`, background: `linear-gradient(90deg, ${COLORS.accent}, #6366f1)` }} />
-          </div>
-        </div>
-        <div style={{ padding: 16, borderRadius: 12, background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
-          <div style={{ fontSize: 11, color: COLORS.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>Questions</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
-            {QUESTIONS.map((_, i) => (
-              <button key={i} onClick={() => setCurrent(i)} style={{ width: "100%", aspectRatio: "1", borderRadius: 6, border: "1px solid", fontSize: 11, fontWeight: 600, cursor: "pointer", transition: "all 0.15s", borderColor: i === current ? COLORS.accent : answers[i] !== undefined ? "rgba(34,197,94,0.4)" : flagged[i] ? "rgba(245,158,11,0.4)" : COLORS.border, background: i === current ? `rgba(79,142,247,0.15)` : answers[i] !== undefined ? "rgba(34,197,94,0.08)" : flagged[i] ? "rgba(245,158,11,0.08)" : "transparent", color: i === current ? COLORS.accent : answers[i] !== undefined ? COLORS.success : flagged[i] ? COLORS.warning : COLORS.muted }}>{i + 1}</button>
-            ))}
-          </div>
-          <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 6 }}>
-            {[{ color: COLORS.success, label: "Answered" }, { color: COLORS.warning, label: "Flagged" }, { color: COLORS.muted, label: "Unanswered" }].map(({ color, label }) => (
-              <div key={label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: COLORS.muted }}>
-                <div style={{ width: 8, height: 8, borderRadius: 2, background: color }} />{label}
-              </div>
-            ))}
-          </div>
-        </div>
+    <div style={{
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: "60vh",
+      animation: "fadeIn 0.5s ease",
+      textAlign: "center",
+      gap: 32,
+    }}>
+      {/* Image Placeholder */}
+  <div
+  style={{
+    width: "100%",
+    maxWidth: 900,
+    height: 320,        // small window
+    margin: "20px auto",
+    borderRadius: 16,
+    overflow: "hidden",
+    border: `1px solid ${COLORS.border}`,
+    background: COLORS.surface,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center"
+  }}
+>
+  <img
+    src={oont}
+    alt="test"
+    style={{
+      maxWidth: "100%",
+      maxHeight: "100%",
+      objectFit: "contain"
+    }}
+  />
+</div>
+      {/* Message Placeholder */}
+      <div style={{
+        maxWidth: 560,
+        padding: "28px 32px",
+        borderRadius: 14,
+        background: COLORS.surface,
+        border: `1px solid ${COLORS.border}`,
+      }}>
+        <p style={{
+          fontSize: 15,
+          color: COLORS.muted,
+          lineHeight: 1.8,
+          fontStyle: "italic",
+        }}>
+          Bsdk aagya swaad madarchod rajasthani
+        </p>
       </div>
-
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ padding: "24px 28px", borderRadius: 14, background: COLORS.surface, border: `1px solid ${COLORS.border}`, animation: "slideUp 0.3s ease" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ padding: "4px 10px", borderRadius: 20, background: "rgba(79,142,247,0.1)", border: "1px solid rgba(79,142,247,0.2)", fontSize: 11, color: COLORS.accent, fontWeight: 500 }}>{q.section}</span>
-              <span style={{ fontSize: 13, color: COLORS.muted }}>Question {current + 1} of {QUESTIONS.length}</span>
-            </div>
-            <button onClick={() => setFlagged(f => ({ ...f, [current]: !f[current] }))} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 8, cursor: "pointer", background: flagged[current] ? "rgba(245,158,11,0.1)" : "transparent", border: `1px solid ${flagged[current] ? "rgba(245,158,11,0.3)" : COLORS.border}`, color: flagged[current] ? COLORS.warning : COLORS.muted, fontSize: 12 }}>
-              {flagged[current] ? "🚩 Flagged" : "⚑ Flag"}
-            </button>
-          </div>
-          <h3 style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.6, marginBottom: 24, color: COLORS.text }}>{q.q}</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {q.options.map((opt, i) => {
-              const selected = answers[current] === i;
-              return (
-                <button key={i} onClick={() => setAnswers(a => ({ ...a, [current]: i }))} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", borderRadius: 10, cursor: "pointer", background: selected ? "rgba(79,142,247,0.1)" : "rgba(255,255,255,0.02)", border: `1px solid ${selected ? COLORS.accent : COLORS.border}`, transition: "all 0.15s ease", textAlign: "left" }}>
-                  <div style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0, border: `2px solid ${selected ? COLORS.accent : COLORS.border}`, background: selected ? COLORS.accent : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: selected ? "#fff" : COLORS.muted, transition: "all 0.15s" }}>{String.fromCharCode(65 + i)}</div>
-                  <span style={{ fontSize: 14, color: selected ? COLORS.text : "#b0b3c8" }}>{opt}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 20 }}>
-          <button onClick={() => setCurrent(c => Math.max(0, c - 1))} disabled={current === 0} style={{ padding: "10px 20px", borderRadius: 8, background: "transparent", border: `1px solid ${COLORS.border}`, color: current === 0 ? COLORS.muted : COLORS.text, fontSize: 14, cursor: current === 0 ? "not-allowed" : "pointer" }}>← Previous</button>
-          {current < QUESTIONS.length - 1 ? (
-            <button onClick={() => setCurrent(c => Math.min(QUESTIONS.length - 1, c + 1))} style={{ padding: "10px 20px", borderRadius: 8, background: COLORS.accent, border: "none", color: "#fff", fontSize: 14, cursor: "pointer", fontWeight: 500 }}>Next →</button>
-          ) : (
-            <button onClick={() => setShowConfirm(true)} style={{ padding: "10px 24px", borderRadius: 8, background: `linear-gradient(135deg, ${COLORS.success}, #16a34a)`, border: "none", color: "#fff", fontSize: 14, cursor: "pointer", fontWeight: 600 }}>Submit Test ✓</button>
-          )}
-        </div>
-      </div>
-
-      {showConfirm && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, backdropFilter: "blur(4px)" }}>
-          <div style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 16, padding: 32, maxWidth: 420, width: "90%", animation: "fadeIn 0.2s ease" }}>
-            <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Submit Assessment?</h3>
-            <p style={{ fontSize: 14, color: COLORS.muted, lineHeight: 1.6, marginBottom: 20 }}>You've answered <strong style={{ color: COLORS.text }}>{answered}</strong> of <strong style={{ color: COLORS.text }}>{QUESTIONS.length}</strong> questions. {answered < QUESTIONS.length && `${QUESTIONS.length - answered} question(s) are unanswered.`} This cannot be undone.</p>
-            <div style={{ display: "flex", gap: 12 }}>
-              <button onClick={() => setShowConfirm(false)} style={{ flex: 1, padding: "11px", borderRadius: 8, background: "transparent", border: `1px solid ${COLORS.border}`, color: COLORS.text, fontSize: 14, cursor: "pointer" }}>Cancel</button>
-              <button onClick={() => onSubmit(answers)} style={{ flex: 1, padding: "11px", borderRadius: 8, background: `linear-gradient(135deg, ${COLORS.success}, #16a34a)`, border: "none", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Submit</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
 // ─── Results ──────────────────────────────────────────────────────────────────
 function Results({ answers }) {
-  const score = QUESTIONS.reduce((acc, q, i) => acc + (answers[i] === q.correct ? 1 : 0), 0);
-  const pct = Math.round((score / QUESTIONS.length) * 100);
-  const passed = pct >= 70;
+  const QUESTIONS = [];
+  const score = 0;
+  const pct = 0;
+  const passed = false;
   return (
     <div style={{ maxWidth: 580, margin: "0 auto", animation: "fadeIn 0.5s ease", textAlign: "center" }}>
-      <div style={{ width: 100, height: 100, borderRadius: "50%", margin: "0 auto 24px", background: passed ? "rgba(34,197,94,0.1)" : "rgba(239,68,68,0.1)", border: `3px solid ${passed ? COLORS.success : COLORS.danger}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 42 }}>{passed ? "🎉" : "📋"}</div>
-      <h2 style={{ fontSize: 26, fontWeight: 700, marginBottom: 6 }}>{passed ? "Assessment Complete!" : "Assessment Submitted"}</h2>
-      <p style={{ fontSize: 15, color: COLORS.muted, marginBottom: 32 }}>{passed ? "You've passed the RT Solutions screening assessment." : "Your responses have been recorded and sent for review."}</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, marginBottom: 32 }}>
-        {[{ label: "Score", value: `${pct}%`, color: passed ? COLORS.success : COLORS.danger }, { label: "Correct", value: `${score}/${QUESTIONS.length}`, color: COLORS.accent }, { label: "Status", value: passed ? "PASS" : "REVIEW", color: passed ? COLORS.success : COLORS.warning }].map(({ label, value, color }) => (
-          <div key={label} style={{ padding: "20px 16px", borderRadius: 12, background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
-            <div style={{ fontSize: 22, fontWeight: 700, color, marginBottom: 4 }}>{value}</div>
-            <div style={{ fontSize: 12, color: COLORS.muted, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ padding: 20, borderRadius: 12, background: COLORS.surface, border: `1px solid ${COLORS.border}`, textAlign: "left" }}>
-        <div style={{ fontSize: 12, color: COLORS.muted, marginBottom: 14, textTransform: "uppercase", letterSpacing: "0.06em" }}>Question Review</div>
-        {QUESTIONS.map((q, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 0", borderBottom: i < QUESTIONS.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
-            <div style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, marginTop: 2, background: answers[i] === q.correct ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: answers[i] === q.correct ? COLORS.success : COLORS.danger }}>{answers[i] === q.correct ? "✓" : "✗"}</div>
-            <div>
-              <div style={{ fontSize: 13, color: COLORS.text, lineHeight: 1.5 }}>{q.q}</div>
-              {answers[i] !== q.correct && <div style={{ fontSize: 12, color: COLORS.success, marginTop: 4 }}>✓ Correct: {q.options[q.correct]}</div>}
-            </div>
-          </div>
-        ))}
-      </div>
+      <div style={{ width: 100, height: 100, borderRadius: "50%", margin: "0 auto 24px", background: "rgba(239,68,68,0.1)", border: `3px solid ${COLORS.danger}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 42 }}>📋</div>
+      <h2 style={{ fontSize: 26, fontWeight: 700, marginBottom: 6 }}>Assessment Submitted</h2>
+      <p style={{ fontSize: 15, color: COLORS.muted, marginBottom: 32 }}>Your responses have been recorded and sent for review.</p>
       <p style={{ fontSize: 12, color: COLORS.muted, marginTop: 24 }}>A detailed report will be sent to your registered email within 24 hours.</p>
     </div>
   );
